@@ -18,19 +18,44 @@ class DemoBusinessSeeder extends Seeder
         ]);
 
         foreach ([
-            ['name' => 'Blue Tokai Coffee Roasters', 'slug' => 'blue-tokai-demo', 'url' => 'https://bluetokaicoffee.com/'],
-            ['name' => 'Theobroma', 'slug' => 'theobroma-demo', 'url' => 'https://theobroma.in/'],
+            ['name' => 'Blue Tokai Coffee Roasters', 'slug' => 'blue-tokai-demo', 'url' => 'https://bluetokaicoffee.com/', 'category' => 'coffee_shop'],
+            ['name' => 'Theobroma', 'slug' => 'theobroma-demo', 'url' => 'https://theobroma.in/', 'category' => 'bakery'],
         ] as $demo) {
             $business = Business::firstOrNew(['slug' => $demo['slug']]);
             $business->forceFill(['user_id' => $owner->id, 'name' => $demo['name'], 'website_url' => $demo['url']])->save();
+            $business->profile = array_merge($business->profile ?? [], ['category' => $demo['category']]);
+            $business->save();
             $source = $business->sources()->updateOrCreate(['url' => $demo['url']], [
                 'type' => 'official_website', 'status' => 'submitted',
             ]);
             $business->facts()->updateOrCreate(['business_source_id' => $source->id, 'field' => 'business_name', 'value' => $demo['name']], ['status' => 'verified']);
             $site = GeneratedSite::firstOrNew(['slug' => $demo['slug']]);
-            $site->forceFill(['business_id' => $business->id, 'template' => 'classic', 'status' => 'published', 'published_at' => now()])->save();
-            $site->sections()->updateOrCreate(['key' => 'hero'], ['position' => 1, 'content' => ['title' => $demo['name'], 'body' => 'A source-led demonstration website.', 'cta' => $demo['url']]]);
-            $site->sections()->updateOrCreate(['key' => 'evidence'], ['position' => 2, 'content' => ['title' => 'Verified information', 'body' => 'This page displays only the business name and official website source. Other details remain unknown until verified.', 'cta' => null]]);
+            $site->forceFill(['business_id' => $business->id, 'template' => $demo['category'], 'status' => 'published', 'published_at' => now()])->save();
+            $site->sections()->updateOrCreate(['key' => 'hero'], [
+                'position' => 1,
+                'content' => [
+                    'title' => $demo['name'],
+                    'body' => 'A considered digital introduction built from verified details.',
+                    'cta' => 'Explore verified details',
+                    'layout' => 'split',
+                    'fact_refs' => ['business_name'],
+                ],
+            ]);
+            $site->sections()->updateOrCreate(['key' => 'about'], [
+                'position' => 2,
+                'content' => [
+                    'title' => 'Verified profile',
+                    'body' => 'This demo includes only the verified business name. Further details are omitted until supported by reviewed evidence.',
+                    'layout' => 'editorial',
+                    'fact_refs' => ['business_name'],
+                ],
+            ]);
+            foreach (['evidence', 'services', 'contact'] as $key) {
+                $site->sections()->updateOrCreate(['key' => $key], [
+                    'position' => 3,
+                    'content' => ['title' => '', 'body' => '', 'cta' => ''],
+                ]);
+            }
         }
     }
 }

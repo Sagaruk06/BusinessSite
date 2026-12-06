@@ -14,7 +14,15 @@ class AuthenticationTest extends TestCase
     {
         $response = $this->get('/login');
 
-        $response->assertStatus(200);
+        $response->assertStatus(200)
+            ->assertSee('Welcome Back')
+            ->assertSee('name="remember"', false)
+            ->assertSee(route('password.request'), false)
+            ->assertSee('action="'.route('login').'"', false)
+            ->assertSee('href="'.route('register').'"', false)
+            ->assertSee('Create Account')
+            ->assertDontSee('Start Your Business Journey')
+            ->assertDontSee('data-auth-scene');
     }
 
     public function test_users_can_authenticate_using_the_login_screen(): void
@@ -34,12 +42,15 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->post('/login', [
+        $response = $this->from('/login')->followingRedirects()->post('/login', [
             'email' => $user->email,
             'password' => 'wrong-password',
         ]);
 
         $this->assertGuest();
+        $response->assertOk()
+            ->assertSee('aria-invalid="true"', false)
+            ->assertSee('These credentials do not match our records.');
     }
 
     public function test_users_can_logout(): void

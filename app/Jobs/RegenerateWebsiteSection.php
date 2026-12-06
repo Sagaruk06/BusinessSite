@@ -18,8 +18,14 @@ class RegenerateWebsiteSection implements ShouldQueue
     public function handle(GeminiWebsiteService $service): void
     {
         $section = WebsiteSection::with('site.business')->findOrFail($this->sectionId);
+        if ($section->site->status === 'published') {
+            throw new \RuntimeException('Unpublish the website before regenerating a public section.');
+        }
+
+        $content = $service->regenerate($section->site->business, $section->key);
+        $content['fact_reviewed'] = false;
         $section->update([
-            'content' => $service->regenerate($section->site->business, $section->key),
+            'content' => $content,
             'is_user_edited' => false,
         ]);
     }

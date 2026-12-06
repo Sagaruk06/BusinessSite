@@ -1,8 +1,8 @@
 *.log
 .DS_Store
 .env
-.env.backup
-.env.production
+.env.*
+!.env.example
 .phpactor.json
 .phpunit.result.cache
 /.codex
@@ -19,6 +19,13 @@
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
+/public/images/demos/coffee-beans.jpg
+/public/images/demos/coffee-brew.jpg
+/public/images/demos/coffee-cafe.jpg
+/public/images/demos/coffee-roasting.jpg
+/public/images/demos/theobroma-brownie.jpg
+/public/images/demos/theobroma-cake.jpg
+/public/images/demos/theobroma-pastry.jpg
 /storage/*.key
 /storage/pail
 /vendor

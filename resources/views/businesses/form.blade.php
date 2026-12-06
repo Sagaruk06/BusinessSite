@@ -2,8 +2,22 @@
     <x-slot name="header"><h2 class="text-xl font-semibold">{{ $business->exists ? 'Edit business' : 'New business' }}</h2></x-slot>
     <form method="POST" enctype="multipart/form-data" action="{{ $business->exists ? route('businesses.update', $business) : route('businesses.store') }}" class="mx-auto max-w-3xl space-y-5 p-6">
         @csrf @if($business->exists) @method('PUT') @endif
+        @if($selectedTemplate)
+            <p class="rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
+                <strong>{{ $selectedTemplate['name'] }} direction selected.</strong>
+                The category below guides the website's visual theme. Generated content and layout are still based on your reviewed business details.
+            </p>
+        @endif
         <div class="space-y-4 rounded-lg bg-white p-6 shadow">
             <label class="block">Business name<input class="mt-1 w-full rounded border-slate-300" name="name" value="{{ old('name', $business->name) }}" required></label>
+            <label class="block">Visual category
+                <select class="mt-1 w-full rounded border-slate-300" name="category">
+                    @foreach($categories as $value => $label)
+                        <option value="{{ $value }}" @selected(old('category', $selectedCategory ?? data_get($business->profile, 'category', 'general')) === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+                <span class="mt-1 block text-sm text-slate-500">Used to choose a visual style; it is not shown as a verified business claim.</span>
+            </label>
             <label class="block">City<input class="mt-1 w-full rounded border-slate-300" name="city" value="{{ old('city', $business->city) }}"></label>
             <label class="block">Official website<input class="mt-1 w-full rounded border-slate-300" name="website_url" value="{{ old('website_url', $business->website_url) }}"></label>
             <label class="block">Google Business listing<input class="mt-1 w-full rounded border-slate-300" name="google_business_url" value="{{ old('google_business_url', $business->google_business_url) }}"></label>

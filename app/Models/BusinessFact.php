@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BusinessFact extends Model
 {
-    protected $fillable = ['business_source_id', 'field', 'value', 'status'];
+    protected $fillable = ['business_id', 'business_source_id', 'field', 'value', 'status'];
 
     public function business(): BelongsTo
     {
